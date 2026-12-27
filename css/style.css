@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+
+/* Phones: the form sits on top and the map fills the rest. */
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, sans-serif;
+}
+
+#route-form { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+#route-form h1 { font-size: 1.125rem; margin: 0; }
+#route-form p { margin: 0; }
+#route-form p:empty { display: none; }
+#map { flex: 1; min-height: 0; }
+
+/* 16px text stops iPhones from zooming in when a box is tapped. */
+#route-form input, #route-form button { font: inherit; font-size: 16px; }
+
+.search { position: relative; display: grid; grid-template-columns: 48px 1fr; align-items: center; }
+.search input { width: 100%; padding: 10px; border: 1px solid #8a8a8a; border-radius: 6px; }
+button[type="submit"] { padding: 12px; border: 0; border-radius: 6px; background: #0b5a3e; color: #fff; cursor: pointer; }
+
+/* The list of matches floats over the map. Leaflet's own buttons use 1000. */
+.results {
+  position: absolute; top: 100%; left: 48px; right: 0; z-index: 2000;
+  margin: 2px 0 0; padding: 0; list-style: none;
+  max-height: 280px; overflow-y: auto;
+  background: #fff; border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+.results button { width: 100%; padding: 10px 12px; border: 0; background: none; color: #111; text-align: left; cursor: pointer; }
+.results button:hover, .results button:focus { background: #e8efe9; }
+.results small { display: block; color: #555; }
+.results .empty { padding: 10px 12px; color: #555; }
+
+/* Laptops: the form moves to the side. */
+@media (min-width: 700px) {
+  body { flex-direction: row; }
+  #route-form { width: 340px; padding: 20px; gap: 14px; }
+}
