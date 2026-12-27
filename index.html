@@ -11,16 +11,22 @@
   <form id="route-form" autocomplete="off">
     <h1>Campus Navigation</h1>
 
-    <div class="search">
-      <label for="start">From</label>
-      <input id="start" type="search" placeholder="Building or room">
-      <ul id="start-results" class="results"></ul>
-    </div>
-
-    <div class="search">
-      <label for="end">To</label>
-      <input id="end" type="search" placeholder="Building or room">
-      <ul id="end-results" class="results"></ul>
+    <div class="boxes">
+      <div class="search">
+        <label for="start">From</label>
+        <input id="start" type="search" placeholder="Building or room">
+        <ul id="start-results" class="results"></ul>
+      </div>
+      <div class="search">
+        <label for="end">To</label>
+        <input id="end" type="search" placeholder="Building or room">
+        <ul id="end-results" class="results"></ul>
+      </div>
+      <button type="button" id="swap" aria-label="Swap From and To">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
     </div>
 
     <div class="actions">
