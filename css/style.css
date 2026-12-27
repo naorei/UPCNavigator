@@ -58,6 +58,11 @@ button[type="submit"] { flex: 1; padding: 12px; border: 0; border-radius: 6px; b
 }
 .area-button:hover, .area-button:focus { background: #0b5a3e; }
 
+/* The "My location" button in the corner of the map. */
+#locate { min-height: 44px; padding: 8px 14px; border: 2px solid #fff; border-radius: 8px; background: #1f5fbf; color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 5px rgb(0 0 0 / 50%); }
+#locate:hover { background: #174a96; }
+#locate:disabled { opacity: 0.6; cursor: default; }
+
 /* The From and To labels at the two ends of a route. */
 .pin { padding: 4px 9px; border: 2px solid #fff; border-radius: 6px; background: #111; color: #fff; font: 700 13px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / 50%); }
 .pin.above { translate: -50% calc(-100% - 10px); }

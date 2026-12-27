@@ -12,6 +12,17 @@ export function distance(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// nearestNode(nodes, point) returns the node closest to a { lat, lng } point.
+export function nearestNode(nodes, point) {
+  let closest = null;
+  for (const node of nodes) {
+    if (closest === null || distance(node, point) < distance(closest, point)) {
+      closest = node;
+    }
+  }
+  return closest;
+}
+
 // buildGraph({ nodes, edges }) returns a Map from each node id to its neighbors:
 //   "j1" -> [{ to: "science", meters: 72.4, covered: false }, ...]
 //

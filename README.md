@@ -14,6 +14,12 @@ In VS Code, you can use the Live Server extension instead of steps 2 and 3.
 
 Don't open `index.html` by double-clicking it. The browser blocks the scripts, and OpenStreetMap blocks the map images.
 
+## Use my location
+
+The "My location" button needs an https link or `localhost`, because browsers block location everywhere else. The position stays on the device and only sets the start of the route.
+
+To try it away from campus, open Chrome's DevTools, choose More tools, then Sensors, and set the location to latitude 10.32223 and longitude 123.89802 (Science Building).
+
 ## Test it
 
 With Node.js 18 or newer, run `npm test` in the project folder. There is nothing to install.
@@ -28,6 +34,7 @@ With Node.js 18 or newer, run `npm test` in the project folder. There is nothing
 | `src/dijkstra.js` | Finds the shortest route |
 | `src/search.js` | Finds buildings and rooms from what someone types |
 | `src/areas.js` | Groups an area's rooms by floor for the panel |
+| `src/location.js` | Finds the point on campus closest to the user |
 | `src/panel.js` | The panel that opens when you tap a building |
 | `src/map.js` | Draws the map, its buttons and the route |
 | `src/app.js` | Connects the page to the graph code |
