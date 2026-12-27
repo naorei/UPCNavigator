@@ -3,11 +3,27 @@
 const panel = document.getElementById("panel");
 const title = document.getElementById("panel-title");
 const list = document.getElementById("panel-list");
+const filterWrap = document.getElementById("panel-filter-wrap");
+const filterInput = document.getElementById("panel-filter");
+
+let currentGroups = null;
+let currentOnPick = null;
 
 document.getElementById("panel-close").addEventListener("click", closePanel);
 
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !panel.hidden) closePanel();
+});
+
+filterInput.addEventListener("input", () => {
+  if (!currentGroups || !currentOnPick) return;
+  renderGroups(currentGroups, currentOnPick, filterInput.value.trim().toLowerCase());
+});
+
 export function closePanel() {
   panel.hidden = true;
+  currentGroups = null;
+  currentOnPick = null;
 }
 
 function makeButton(item, onPick) {
@@ -22,24 +38,57 @@ function makeButton(item, onPick) {
   return button;
 }
 
-// name   - the heading, like "Science Building"
-// groups - what groupItems() returns
-// target - which box to fill, "start" or "end". The user can switch it.
-// onPick - called with the chosen item and the box to fill
+function renderGroups(groups, onPick, query) {
+  const match = (item) =>
+    !query ||
+    item.label.toLowerCase().includes(query) ||
+    (item.detail && item.detail.toLowerCase().includes(query));
+
+  const buildingButtons = groups.buildings.filter(match).map((item) => makeButton(item, onPick));
+
+  const sections = [];
+  for (const floor of groups.floors) {
+    const matchedItems = floor.items.filter(match);
+    if (matchedItems.length === 0) continue;
+
+    const section = document.createElement("details");
+    if (query) section.open = true;
+
+    const heading = document.createElement("summary");
+    const label = document.createElement("span");
+    label.textContent = floor.title;
+    const badge = document.createElement("span");
+    badge.className = "floor-count";
+    badge.textContent = `${matchedItems.length}`;
+    heading.append(label, badge);
+
+    section.append(heading, ...matchedItems.map((item) => makeButton(item, onPick)));
+    sections.push(section);
+  }
+
+  if (buildingButtons.length === 0 && sections.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "panel-empty";
+    empty.textContent = "No rooms match your filter.";
+    list.replaceChildren(empty);
+    return;
+  }
+
+  list.replaceChildren(...buildingButtons, ...sections);
+}
+
 export function openPanel(name, groups, target, onPick) {
   title.textContent = name;
   panel.querySelector(`input[value=${target}]`).checked = true;
 
-  const sections = groups.floors.map((floor) => {
-    // <details> is a built-in section that opens and closes by itself.
-    const section = document.createElement("details");
-    const heading = document.createElement("summary");
-    heading.textContent = floor.title;
-    section.append(heading, ...floor.items.map((item) => makeButton(item, onPick)));
-    return section;
-  });
+  currentGroups = groups;
+  currentOnPick = onPick;
 
-  list.replaceChildren(...groups.buildings.map((item) => makeButton(item, onPick)), ...sections);
+  const totalRooms = groups.floors.reduce((sum, f) => sum + f.items.length, 0);
+  filterInput.value = "";
+  filterWrap.hidden = totalRooms < 6;
+
+  renderGroups(groups, onPick, "");
   list.scrollTop = 0;
   panel.hidden = false;
 }

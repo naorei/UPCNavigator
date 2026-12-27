@@ -3,49 +3,313 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UP Cebu Campus Navigation</title>
+  <title>UPCNavigator — UP Cebu Campus Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <form id="route-form" autocomplete="off">
-    <h1>Campus Navigation</h1>
+<body class="no-route">
+  <aside id="sidebar" aria-label="Campus route planner">
+    <div id="sidebar-scroll">
+      <header class="brand-header">
+        <div class="brand-left">
+          <div class="brand-text">
+            <h1><span class="brand-upc">UPC</span><span class="brand-nav">NAVIGATOR</span></h1>
+            <p class="brand-subtitle">Campus Navigation &amp; Weather Router</p>
+          </div>
+        </div>
+        <button type="button" id="weather-pill" class="weather-pill" title="Click to toggle Avoid the rain" aria-live="polite">
+          <span class="weather-icon" id="weather-icon" aria-hidden="true"></span>
+          <span id="weather-text">Rain mode</span>
+        </button>
+      </header>
 
-    <div class="boxes">
-      <div class="search">
-        <label for="start">From</label>
-        <input id="start" type="search" placeholder="Building or room">
-        <ul id="start-results" class="results"></ul>
-      </div>
-      <div class="search">
-        <label for="end">To</label>
-        <input id="end" type="search" placeholder="Building or room">
-        <ul id="end-results" class="results"></ul>
-      </div>
-      <button type="button" id="swap" aria-label="Swap From and To">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/>
+      <form id="route-form" autocomplete="off">
+        <div class="search-card">
+          <div class="search-rows">
+            <div class="route-connector" aria-hidden="true">
+              <span class="conn-dot conn-start"></span>
+              <span class="conn-line"></span>
+              <span class="conn-dot conn-end"></span>
+            </div>
+
+            <div class="search-inputs">
+              <div class="search" data-box="start">
+                <label for="start">From</label>
+                <div class="input-wrap">
+                  <input id="start" type="search" placeholder="Building or room" aria-autocomplete="list" aria-controls="start-results">
+                  <span id="start-sub" class="field-sub" hidden></span>
+                  <button type="button" class="clear-btn" data-clear="start" aria-label="Clear starting point" hidden>&times;</button>
+                </div>
+                <ul id="start-results" class="results" role="listbox"></ul>
+              </div>
+
+              <div class="search-divider">
+                <button type="button" id="swap-btn" class="swap-btn" title="Swap From and To" aria-label="Swap starting point and destination">
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6.5 3.5v13M3.5 6.5l3-3 3 3M13.5 16.5v-13M10.5 13.5l3 3 3-3"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="search" data-box="end">
+                <label for="end">To</label>
+                <div class="input-wrap">
+                  <input id="end" type="search" placeholder="Building or room" aria-autocomplete="list" aria-controls="end-results">
+                  <span id="end-sub" class="field-sub" hidden></span>
+                  <button type="button" class="clear-btn" data-clear="end" aria-label="Clear destination" hidden>&times;</button>
+                </div>
+                <ul id="end-results" class="results" role="listbox"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-tabs" role="group" aria-label="Routing preference">
+            <button type="button" class="mode-tab is-active" data-mode="shortest" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="13" cy="4.5" r="2"/>
+                <path d="M9 20l2-5 3 2v4M7 11l4-3 3 2 3 2M11 8l-1 5"/>
+              </svg>
+              <span>Shortest Walk</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="rain" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/>
+                <path d="M12 12v6.5a2 2 0 0 1-4 0"/>
+              </svg>
+              <span>Covered / Rain Route</span>
+            </button>
+          </div>
+        </div>
+
+        <label class="rain-toggle-row" for="rain">
+          <span class="rain-toggle-label">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0b5a3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/>
+              <path d="M12 12v6.5a2 2 0 0 1-4 0"/>
+            </svg>
+            <span>Avoid the rain</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="rain">
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <button type="submit" id="find-btn">
+          <span>Find route</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 10h12M11 5l5 5-5 5"/>
+          </svg>
+        </button>
+
+        <p id="result" role="status"></p>
+      </form>
+
+      <!-- Mobile drawer toggle when a route is active -->
+      <button type="button" id="drawer-toggle" class="drawer-toggle" aria-expanded="true" hidden>
+        <span id="drawer-toggle-text">Hide route details</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12l5-5 5 5"/>
         </svg>
+      </button>
+
+      <!-- Active Navigation Step Banner -->
+      <section id="nav-banner" class="nav-banner" aria-label="Active navigation" hidden>
+        <div class="nav-banner-top">
+          <span id="nav-step-counter" class="nav-counter">Step 1 of 3</span>
+          <button type="button" id="nav-end-btn" class="nav-end-btn">Exit</button>
+        </div>
+        <div class="nav-progress-track" aria-hidden="true">
+          <div id="nav-progress-fill" class="nav-progress-fill"></div>
+        </div>
+        <div class="nav-step-body">
+          <div id="nav-step-icon" class="nav-step-icon" aria-hidden="true"></div>
+          <div>
+            <h3 id="nav-step-title"></h3>
+            <p id="nav-step-detail"></p>
+          </div>
+        </div>
+        <div class="nav-controls">
+          <button type="button" id="nav-prev-btn">Previous</button>
+          <button type="button" id="nav-next-btn" class="primary">Next step</button>
+        </div>
+      </section>
+
+      <!-- Rich Route Dashboard Card -->
+      <section id="route-dashboard" class="route-dashboard" aria-label="Route details" hidden>
+        <div class="route-hero">
+          <div class="route-hero-main">
+            <div class="hero-metrics">
+              <span id="route-time" class="hero-time"></span>
+              <span id="route-dist" class="hero-dist"></span>
+            </div>
+            <div id="route-eta" class="hero-eta"></div>
+          </div>
+          <span id="route-badge" class="status-badge"></span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="kpi-icon kpi-neutral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13" cy="4.5" r="2"/>
+                <path d="M9 20l2-5 3 2v4M7 11l4-3 3 2 3 2M11 8l-1 5"/>
+              </svg>
+            </span>
+            <strong id="kpi-distance"></strong>
+            <small>Total distance</small>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-icon kpi-neutral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"/>
+                <path d="M12 9v4l2.5 1.5M9 2h6"/>
+              </svg>
+            </span>
+            <strong id="kpi-time"></strong>
+            <small>Walk time</small>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-icon kpi-rain" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/>
+                <path d="M12 12v6.5a2 2 0 0 1-4 0"/>
+              </svg>
+            </span>
+            <strong id="kpi-rain"></strong>
+            <small id="kpi-rain-sub">in the rain</small>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-icon kpi-covered" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <strong id="kpi-covered"></strong>
+            <small id="kpi-covered-sub">covered</small>
+          </div>
+        </div>
+
+        <div class="shelter-section">
+          <div class="shelter-header">
+            <span class="shelter-title">Shelter Breakdown</span>
+            <span id="shelter-hint" class="shelter-hint">Walk order</span>
+          </div>
+          <div id="shelter-bar" class="shelter-bar" role="img" aria-label="Proportion of route covered versus exposed to rain"></div>
+          <div class="shelter-labels">
+            <span id="shelter-covered-label" class="shelter-lbl-covered"></span>
+            <span id="shelter-rain-label" class="shelter-lbl-rain"></span>
+          </div>
+        </div>
+
+        <div id="comparison-callout" class="callout" hidden></div>
+        <div id="floor-callout" class="callout callout-floor" hidden></div>
+
+        <details id="directions-details" class="directions-card" open>
+          <summary>
+            <span id="directions-heading">Step-by-step Directions</span>
+            <svg class="chev" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.5l5-5 5 5"/>
+            </svg>
+          </summary>
+          <ol id="directions-list" class="directions-list"></ol>
+        </details>
+
+        <p id="route-key" class="route-key" hidden>
+          <span class="key-item"><i class="covered"></i> <span id="key-covered-text">Covered Walkway</span></span>
+          <span class="key-item"><i class="wet"></i> <span id="key-rain-text">In the rain</span></span>
+        </p>
+      </section>
+
+      <div class="tip-card" id="empty-hint">
+        <strong>Explore UP Cebu</strong>
+        <p>Search any room or building above, or tap a maroon building pin on the map to browse its floors and rooms.</p>
+      </div>
+    </div>
+
+    <!-- Sticky Action Bar -->
+    <footer id="route-actions" class="route-actions" hidden>
+      <button type="button" id="start-nav-btn" class="action-primary">
+        <span>Start Navigation</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+      </button>
+      <button type="button" id="share-btn" class="action-secondary" title="Copy shareable route link">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>
+        </svg>
+        <span id="share-btn-text">Share</span>
+      </button>
+      <button type="button" id="reverse-btn" class="action-secondary" title="Reverse route">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>
+        </svg>
+        <span>Reverse</span>
+      </button>
+      <button type="button" id="rooms-btn" class="action-secondary" title="View destination building rooms by floor">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7zM9 4v13M15 7v13"/>
+        </svg>
+        <span>Rooms</span>
+      </button>
+    </footer>
+  </aside>
+
+  <main id="map-wrap">
+    <div id="map"></div>
+
+    <div class="map-controls" aria-label="Map controls">
+      <button type="button" id="fit-campus-btn" class="map-ctrl-btn" title="Fit entire campus" aria-label="Fit entire campus">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7b1230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.5 11 12 22 8.5 11 12 2"/>
+        </svg>
+      </button>
+      <button type="button" id="locate-btn" class="map-pill-btn" title="Start from where you are" aria-label="My location">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+        </svg>
+        <span>My location</span>
+      </button>
+      <button type="button" id="toggle-labels-btn" aria-label="Pins" class="map-pill-btn is-active" aria-pressed="true" title="Toggle building pins">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Pins</span>
+      </button>
+      <button type="button" id="toggle-walkways-btn" aria-label="Walkways" class="map-pill-btn" aria-pressed="false" title="Highlight all covered walkways on campus">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/>
+          <path d="M12 12v6.5a2 2 0 0 1-4 0"/>
+        </svg>
+        <span>Walkways</span>
       </button>
     </div>
 
-    <div class="actions">
-      <label><input type="checkbox" id="rain"> Avoid the rain</label>
-      <button type="submit">Find route</button>
-    </div>
-    <p id="result" role="status"></p>
-    <p id="route-key" hidden><i class="covered"></i> Covered <i class="wet"></i> In the rain</p>
-  </form>
-  <div id="map"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
 
   <section id="panel" aria-labelledby="panel-title" hidden>
     <header>
-      <h2 id="panel-title"></h2>
+      <div>
+        <span class="panel-eyebrow">Campus Building</span>
+        <h2 id="panel-title"></h2>
+      </div>
       <button type="button" id="panel-close" aria-label="Close">&times;</button>
     </header>
     <div class="target">
       <label><input type="radio" name="target" value="start"> <span>From here</span></label>
       <label><input type="radio" name="target" value="end"> <span>To here</span></label>
+    </div>
+    <div id="panel-filter-wrap" class="panel-filter-wrap" hidden>
+      <input type="search" id="panel-filter" placeholder="Filter rooms in this building…" aria-label="Filter rooms in this building">
     </div>
     <div id="panel-list"></div>
   </section>

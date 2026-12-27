@@ -39,5 +39,5 @@ export function makeLocationItem(nodes, position) {
   if (distance(node, position) > OFF_CAMPUS_METERS) return null;
 
   const place = nearestNode(nodes.filter((n) => n.type === "place"), position);
-  return { label: "My location", detail: `near ${place.name}`, node: node.id, floor: null, isMe: true };
+  return { label: "My location", detail: `near ${place.name}`, node: node.id, floor: null, isMe: true, nearestPlace: place.id };
 }
