@@ -5,6 +5,7 @@ const COVERED_STYLE = { weight: 6, color: "#0b5a3e" };
 const RAIN_STYLE = { weight: 6, color: "#1f6fd6", dashArray: "1 11" };
 let map;
 let route; // the group that holds the route's lines and labels
+let me; // the group that holds the blue dot for the user's location
 
 export function initMap(elementId) {
   map = L.map(elementId, { zoomSnap: 0.25 }).setView(CAMPUS_CENTER, 18);
@@ -12,7 +13,34 @@ export function initMap(elementId) {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
+  me = L.featureGroup().addTo(map);
   route = L.featureGroup().addTo(map);
+}
+
+// Adds the "My location" button to a corner of the map and returns it.
+export function addLocateButton(onTap) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "locate";
+  button.textContent = "My location";
+  button.addEventListener("click", onTap);
+
+  const control = L.control({ position: "bottomleft" });
+  control.onAdd = () => {
+    L.DomEvent.disableClickPropagation(button);
+    return button;
+  };
+  control.addTo(map);
+  return button;
+}
+
+// Shows a blue dot, with a circle for how far off the position could be.
+export function showMe(position) {
+  me.clearLayers();
+  const latLng = [position.lat, position.lng];
+  L.circle(latLng, { radius: position.accuracy, stroke: false, fillColor: "#1f6fd6", fillOpacity: 0.15, interactive: false }).addTo(me);
+  L.circleMarker(latLng, { radius: 8, color: "#fff", weight: 3, fillColor: "#1f6fd6", fillOpacity: 1, interactive: false }).addTo(me);
+  if (!map.getBounds().contains(latLng)) map.panTo(latLng);
 }
 
 // Adds one button per area and zooms so they all fit.
@@ -76,5 +104,6 @@ export function drawRoute(points, showCover) {
   addPin(end, "To", startIsNorth ? "below" : "above");
 
   map.invalidateSize({ pan: false }); // the map may have shrunk or grown since the last route
-  map.fitBounds(route.getBounds(), { padding: [44, 56] });
+  // Extra room at the bottom keeps the route clear of the My location button.
+  map.fitBounds(route.getBounds(), { paddingTopLeft: [44, 56], paddingBottomRight: [44, 96] });
 }

@@ -5,9 +5,11 @@ import { shortestPath, byRain } from "./dijkstra.js";
 import { buildSearchList, findPlaces } from "./search.js";
 import { groupItems } from "./areas.js";
 import { openPanel, closePanel } from "./panel.js";
-import { initMap, addAreaButtons, drawRoute, clearRoute } from "./map.js";
+import { getPosition, makeLocationItem } from "./location.js";
+import { initMap, addAreaButtons, addLocateButton, showMe, drawRoute, clearRoute } from "./map.js";
 
 const WALKING_METERS_PER_MINUTE = 80;
+const POOR_ACCURACY_METERS = 50;
 
 const graph = buildGraph(campus);
 const searchList = buildSearchList(campus);
@@ -86,7 +88,7 @@ function showRoute(start, end) {
 
   if (start.node === end.node) {
     clearRoute();
-    result.textContent = `Same building.${floorNote}`;
+    result.textContent = (start.isMe || end.isMe ? "You're already there." : "Same building.") + floorNote;
     return;
   }
 
@@ -120,6 +122,37 @@ addAreaButtons(campus.areas, (area) => {
   // Fill "From" first, then "To". The user can switch it in the panel.
   const target = boxes.start.chosen ? "end" : "start";
   openPanel(area.name, groupItems(searchList, area), target, (item, box) => boxes[box].choose(item));
+});
+
+// "My location" fills the From box with the point closest to the user.
+const locateButton = addLocateButton(async () => {
+  locateButton.disabled = true;
+  closePanel();
+  result.textContent = "Finding your location...";
+
+  try {
+    const position = await getPosition();
+    const item = makeLocationItem(campus.nodes, position);
+    if (!item) {
+      result.textContent = "You seem to be off campus. Type where you'll start instead.";
+      return;
+    }
+
+    boxes.start.choose(item);
+    showMe(position);
+    if (boxes.end.chosen) {
+      showRoute(item, boxes.end.chosen);
+    } else {
+      result.textContent = `You're ${item.detail}. Now pick where to go.`;
+    }
+    if (position.accuracy > POOR_ACCURACY_METERS) {
+      result.textContent += ` Your location could be off by ${Math.round(position.accuracy)} m, so check the start.`;
+    }
+  } catch (error) {
+    result.textContent = error.message;
+  } finally {
+    locateButton.disabled = false;
+  }
 });
 
 // Swaps From and To. If a route is on the map, it turns around too.
