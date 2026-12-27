@@ -13,7 +13,7 @@ export function distance(a, b) {
 }
 
 // buildGraph({ nodes, edges }) returns a Map from each node id to its neighbors:
-//   "j1" -> [{ to: "science", meters: 72.4 }, { to: "ccc", meters: 101.9 }]
+//   "j1" -> [{ to: "science", meters: 72.4, covered: false }, ...]
 //
 // - Every node gets an entry, even if it has no edges.
 // - Paths are two-way, so add each edge to both nodes.
@@ -33,9 +33,10 @@ export function buildGraph({ nodes, edges }) {
     const from = nodeById.get(edge.from);
     const to = nodeById.get(edge.to);
     const meters = edge.meters ?? distance(from, to);
+    const covered = edge.covered === true;
 
-    graph.get(edge.from).push({ to: edge.to, meters: meters });
-    graph.get(edge.to).push({ to: edge.from, meters: meters });
+    graph.get(edge.from).push({ to: edge.to, meters: meters, covered: covered });
+    graph.get(edge.to).push({ to: edge.from, meters: meters, covered: covered });
   }
 
   return graph;

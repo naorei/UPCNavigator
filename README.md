@@ -1,6 +1,6 @@
 # UP Cebu Campus Navigation
 
-Finds the shortest walking route between two places at UP Cebu. The campus is a weighted, undirected graph, and the route comes from our own implementation of Dijkstra's algorithm.
+Finds the shortest walking route between two places at UP Cebu. The campus is a weighted, undirected graph, and the route comes from our own implementation of Dijkstra's algorithm. The "Avoid the rain" option prefers covered paths.
 
 ## Run it
 

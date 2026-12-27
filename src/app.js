@@ -1,7 +1,7 @@
 // Connects the page to the graph, search and map code.
 import { campus } from "./data/campus.js";
 import { buildGraph } from "./graph.js";
-import { shortestPath } from "./dijkstra.js";
+import { shortestPath, byRain } from "./dijkstra.js";
 import { buildSearchList, findPlaces } from "./search.js";
 import { groupItems } from "./areas.js";
 import { openPanel, closePanel } from "./panel.js";
@@ -13,6 +13,9 @@ const graph = buildGraph(campus);
 const searchList = buildSearchList(campus);
 const nodeById = new Map(campus.nodes.map((node) => [node.id, node]));
 const result = document.getElementById("result");
+const rain = document.getElementById("rain");
+const routeKey = document.getElementById("route-key");
+let shown = null; // the start and end of the route on the map
 
 function closeLists() {
   for (const list of document.querySelectorAll(".results")) list.replaceChildren();
@@ -60,7 +63,24 @@ function setUpSearchBox(id) {
   return box;
 }
 
+// How many meters of a route have no roof.
+function metersInRain(route) {
+  return route.steps.filter((step) => !step.covered).reduce((sum, step) => sum + step.meters, 0);
+}
+
+// The sentence about rain, compared with the shortest route.
+function rainNote(route, shortest) {
+  const wet = Math.round(metersInRain(route));
+  const usual = Math.round(metersInRain(shortest));
+  if (wet === 0) return " All of it is covered.";
+  if (wet < usual) return ` ${wet} m in the rain, down from ${usual} m on the shortest route.`;
+  const same = Math.round(route.meters) === Math.round(shortest.meters);
+  return ` ${wet} m in the rain.${same ? " This is also the shortest route." : ""}`;
+}
+
 function showRoute(start, end) {
+  shown = { start: start, end: end };
+  routeKey.hidden = true;
   const floorNote = end.floor ? ` Go to the ${end.floor.toLowerCase()}.` : "";
 
   if (start.node === end.node) {
@@ -69,17 +89,28 @@ function showRoute(start, end) {
     return;
   }
 
-  const route = shortestPath(graph, start.node, end.node);
+  const shortest = shortestPath(graph, start.node, end.node);
+  const route = rain.checked ? shortestPath(graph, start.node, end.node, byRain) : shortest;
   if (!route) {
     clearRoute();
     result.textContent = "No route found.";
     return;
   }
 
-  drawRoute(route.path.map((id) => nodeById.get(id)));
   const minutes = Math.ceil(route.meters / WALKING_METERS_PER_MINUTE);
-  result.textContent = `${Math.round(route.meters)} m, about ${minutes} min.${floorNote}`;
+  result.textContent = `${Math.round(route.meters)} m, about ${minutes} min.${rain.checked ? rainNote(route, shortest) : ""}${floorNote}`;
+  routeKey.hidden = !rain.checked;
+
+  // Draw last. The text above changes how much room the map has.
+  const points = [nodeById.get(start.node)];
+  for (const step of route.steps) points.push({ ...nodeById.get(step.to), covered: step.covered });
+  drawRoute(points, rain.checked);
 }
+
+// Switching the rain option updates the route that is already on the map.
+rain.addEventListener("change", () => {
+  if (shown) showRoute(shown.start, shown.end);
+});
 
 const boxes = { start: setUpSearchBox("start"), end: setUpSearchBox("end") };
 
