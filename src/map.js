@@ -5,11 +5,23 @@ let map;
 let routeLine;
 
 export function initMap(elementId) {
-  map = L.map(elementId).setView(CAMPUS_CENTER, 18);
+  map = L.map(elementId, { zoomSnap: 0.25 }).setView(CAMPUS_CENTER, 18);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
+}
+
+// Adds one button per area and zooms so they all fit.
+// onTap gets the area whose button was tapped.
+export function addAreaButtons(areas, onTap) {
+  for (const area of areas) {
+    const icon = L.divIcon({ className: "area-button", html: area.label, iconSize: null });
+    L.marker([area.lat, area.lng], { icon: icon, title: area.name })
+      .on("click", () => onTap(area))
+      .addTo(map);
+  }
+  map.fitBounds(areas.map((area) => [area.lat, area.lng]), { padding: [36, 24] });
 }
 
 export function clearRoute() {

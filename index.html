@@ -28,6 +28,18 @@
   </form>
   <div id="map"></div>
 
+  <section id="panel" aria-labelledby="panel-title" hidden>
+    <header>
+      <h2 id="panel-title"></h2>
+      <button type="button" id="panel-close" aria-label="Close">&times;</button>
+    </header>
+    <div class="target">
+      <label><input type="radio" name="target" value="start"> <span>From here</span></label>
+      <label><input type="radio" name="target" value="end"> <span>To here</span></label>
+    </div>
+    <div id="panel-list"></div>
+  </section>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="src/app.js"></script>
 </body>

@@ -3,7 +3,6 @@
 //
 // - Returns null if there is no route.
 // - If start and end are the same, returns { path: [start], meters: 0 }.
-
 export function shortestPath(graph, start, end) {
   if (!graph.has(start) || !graph.has(end)) return null;
 
@@ -17,6 +16,7 @@ export function shortestPath(graph, start, end) {
   best.set(start, 0);
 
   while (unvisited.size > 0) {
+    // Pick the unvisited node closest to the start.
     let current = null;
     for (const id of unvisited) {
       if (current === null || best.get(id) < best.get(current)) {
@@ -28,6 +28,7 @@ export function shortestPath(graph, start, end) {
     if (current === end) break;
     unvisited.delete(current);
 
+    // See if going through this node gives its neighbors a shorter route.
     for (const { to, meters } of graph.get(current)) {
       const distance = best.get(current) + meters;
       if (distance < best.get(to)) {
@@ -37,6 +38,7 @@ export function shortestPath(graph, start, end) {
     }
   }
 
+  // Follow the "came from" links back from the end to the start.
   const path = [end];
   while (path[0] !== start) {
     path.unshift(previous.get(path[0]));
