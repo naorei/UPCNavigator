@@ -32,6 +32,20 @@ export function buildGraph({ nodes, edges }) {
   return graph;
 }
 
+// Checker
 export function unreachableFrom(graph, start) {
-  // Empty
+  const visited = new Set([start]);
+  const queue = [start];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    for (const { to } of graph.get(current)) {
+      if (!visited.has(to)) {
+        visited.add(to);
+        queue.push(to);
+      }
+    }
+  }
+
+  return [...graph.keys()].filter((id) => !visited.has(id));
 }

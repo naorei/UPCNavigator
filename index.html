@@ -8,10 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <form id="route-form">
+  <form id="route-form" autocomplete="off">
     <h1>Campus Navigation</h1>
-    <label>From <select id="start"></select></label>
-    <label>To <select id="end"></select></label>
+
+    <div class="search">
+      <label for="start">From</label>
+      <input id="start" type="search" placeholder="Building or room">
+      <ul id="start-results" class="results"></ul>
+    </div>
+
+    <div class="search">
+      <label for="end">To</label>
+      <input id="end" type="search" placeholder="Building or room">
+      <ul id="end-results" class="results"></ul>
+    </div>
+
     <button type="submit">Find route</button>
     <p id="result" role="status"></p>
   </form>
