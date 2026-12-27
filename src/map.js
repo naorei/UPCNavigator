@@ -4,7 +4,7 @@ const CAMPUS_CENTER = [10.32263, 123.89878];
 const COVERED_STYLE = { weight: 6, color: "#0b5a3e" };
 const RAIN_STYLE = { weight: 6, color: "#1f6fd6", dashArray: "1 11" };
 let map;
-let routeLine;
+let route; // the group that holds the route's lines and labels
 
 export function initMap(elementId) {
   map = L.map(elementId, { zoomSnap: 0.25 }).setView(CAMPUS_CENTER, 18);
@@ -12,6 +12,7 @@ export function initMap(elementId) {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
+  route = L.featureGroup().addTo(map);
 }
 
 // Adds one button per area and zooms so they all fit.
@@ -27,7 +28,7 @@ export function addAreaButtons(areas, onTap) {
 }
 
 export function clearRoute() {
-  if (routeLine) routeLine.remove();
+  route.clearLayers();
 }
 
 // Cuts a route into stretches that are all covered or all in the rain.
@@ -44,19 +45,36 @@ function splitByCover(points) {
   return parts;
 }
 
+// Marks one end of the route with a dot and a label above or below it.
+// interactive: false lets taps pass through to the building buttons.
+function addPin(point, label, side) {
+  const position = [point.lat, point.lng];
+  L.circleMarker(position, { radius: 7, color: "#111", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(route);
+  const icon = L.divIcon({ className: `pin ${side}`, html: label, iconSize: null });
+  L.marker(position, { icon: icon, interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(route);
+}
+
 // points is a list of { lat, lng, covered } in walking order.
 // covered says whether the path that leads to that point has a roof.
 export function drawRoute(points, showCover) {
   clearRoute();
   const toLatLng = (p) => [p.lat, p.lng];
   if (showCover) {
-    const lines = splitByCover(points).map((part) =>
-      L.polyline(part.points.map(toLatLng), part.covered ? COVERED_STYLE : RAIN_STYLE)
-    );
-    routeLine = L.featureGroup(lines).addTo(map);
+    for (const part of splitByCover(points)) {
+      L.polyline(part.points.map(toLatLng), part.covered ? COVERED_STYLE : RAIN_STYLE).addTo(route);
+    }
   } else {
-    routeLine = L.polyline(points.map(toLatLng), { weight: 6 }).addTo(map);
+    L.polyline(points.map(toLatLng), { weight: 6 }).addTo(route);
   }
+
+  // The label of the northern end goes above it and the other goes below,
+  // so they never cover each other, even on a very short route.
+  const start = points[0];
+  const end = points.at(-1);
+  const startIsNorth = start.lat >= end.lat;
+  addPin(start, "From", startIsNorth ? "above" : "below");
+  addPin(end, "To", startIsNorth ? "below" : "above");
+
   map.invalidateSize({ pan: false }); // the map may have shrunk or grown since the last route
-  map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+  map.fitBounds(route.getBounds(), { padding: [44, 56] });
 }

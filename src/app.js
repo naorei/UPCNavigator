@@ -23,11 +23,12 @@ function closeLists() {
 
 // Turns a text box into a search box.
 // box.chosen is the item the user picked, or null if they haven't picked one.
+// box.input is the text box itself.
 // box.choose(item) fills the box. Both the typed list and the map use it.
 function setUpSearchBox(id) {
   const input = document.getElementById(id);
   const results = document.getElementById(`${id}-results`);
-  const box = { chosen: null, choose: choose };
+  const box = { input: input, chosen: null, choose: choose };
 
   function choose(item) {
     box.chosen = item;
@@ -119,6 +120,15 @@ addAreaButtons(campus.areas, (area) => {
   // Fill "From" first, then "To". The user can switch it in the panel.
   const target = boxes.start.chosen ? "end" : "start";
   openPanel(area.name, groupItems(searchList, area), target, (item, box) => boxes[box].choose(item));
+});
+
+// Swaps From and To. If a route is on the map, it turns around too.
+document.getElementById("swap").addEventListener("click", () => {
+  const { start, end } = boxes;
+  [start.chosen, end.chosen] = [end.chosen, start.chosen];
+  [start.input.value, end.input.value] = [end.input.value, start.input.value];
+  closeLists();
+  if (shown && start.chosen && end.chosen) showRoute(start.chosen, end.chosen);
 });
 
 // Tapping anywhere outside a search box closes its list.
