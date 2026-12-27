@@ -6,6 +6,7 @@ import { buildSearchList, findPlaces } from "./search.js";
 import { groupItems } from "./areas.js";
 import { openPanel, closePanel } from "./panel.js";
 import { buildDirections, summarizeRoute, formatEta } from "./directions.js";
+import { getPosition, makeLocationItem } from "./location.js";
 import {
   initMap,
   addAreaButtons,
@@ -14,6 +15,7 @@ import {
   setLabelsVisible,
   fitCampus,
   refreshMapSize,
+  showMe,
   drawRoute,
   clearRoute,
   focusSegment,
@@ -22,6 +24,7 @@ import {
 
 const CAMPUS_LAT = 10.32263;
 const CAMPUS_LNG = 123.89878;
+const POOR_ACCURACY_METERS = 50;
 
 const graph = buildGraph(campus);
 const searchList = buildSearchList(campus);
@@ -90,11 +93,11 @@ const ICONS = {
   nav: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`
 };
 
-function showToast(message) {
+function showToast(message, milliseconds = 2400) {
   toastEl.textContent = message;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2400);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, milliseconds);
 }
 
 function closeLists() {
@@ -412,6 +415,7 @@ function setActiveStep(index) {
 }
 
 function placeName(item) {
+  if (item.isMe) return `${item.label}, ${item.detail}`;
   const node = nodeById.get(item.node);
   return item.detail ? `${item.label}, ${node.name}` : item.label;
 }
@@ -471,6 +475,11 @@ function renderDashboard(route, shortest, start, end) {
 function routeParams(start, end) {
   const params = new URLSearchParams();
   for (const [key, item] of [["from", start], ["to", end]]) {
+    // A link can't hold "My location", so it uses the closest place instead.
+    if (item.isMe) {
+      params.set(key, item.nearestPlace);
+      continue;
+    }
     params.set(key, item.node);
     if (item.detail) {
       params.set(`${key}Room`, item.label);
@@ -498,7 +507,7 @@ function showRoute(start, end) {
   if (start.node === end.node) {
     hideRouteDashboard();
     const floorNote = end.floor ? ` Go to the ${end.floor.toLowerCase()}.` : "";
-    result.textContent = `Same building.${floorNote}`;
+    result.textContent = (start.isMe || end.isMe ? "You're already there." : "Same building.") + floorNote;
     return;
   }
 
@@ -691,6 +700,36 @@ drawerToggle.addEventListener("click", () => {
 });
 
 document.getElementById("fit-campus-btn").addEventListener("click", fitCampus);
+
+// "My location" fills the From box with the point closest to the user.
+const locateButton = document.getElementById("locate-btn");
+locateButton.addEventListener("click", async () => {
+  locateButton.disabled = true;
+  closePanel();
+  showToast("Finding your location...", 15000);
+
+  try {
+    const position = await getPosition();
+    const item = makeLocationItem(campus.nodes, position);
+    if (!item) {
+      showToast("You seem to be off campus. Type where you'll start instead.", 5000);
+      return;
+    }
+
+    boxes.start.choose(item);
+    showMe(position);
+    if (boxes.end.chosen) showRoute(item, boxes.end.chosen);
+    if (position.accuracy > POOR_ACCURACY_METERS) {
+      showToast(`Your location could be off by ${Math.round(position.accuracy)} m, so check the start.`, 5000);
+    } else {
+      showToast(`You're ${item.detail}.${boxes.end.chosen ? "" : " Now pick where to go."}`, 4000);
+    }
+  } catch (error) {
+    showToast(error.message, 6000);
+  } finally {
+    locateButton.disabled = false;
+  }
+});
 
 function setUpMapToggle(id, apply) {
   const button = document.getElementById(id);

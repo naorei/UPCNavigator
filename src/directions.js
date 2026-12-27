@@ -139,10 +139,10 @@ function movementPhrase(stretch, prevStretch, isFirst, isLast) {
   const rounded = Math.round(stretch.meters);
   const coverWord = stretch.covered ? "covered walkway" : "open path";
 
-  if (isLast && rounded <= 26 && stretch.covered) {
+  if (isLast && rounded <= 26 && stretch.covered && stretch.endNode.name) {
     return `Enter ${stretch.endNode.name} under cover`;
   }
-  if (isFirst && rounded <= 26 && stretch.covered) {
+  if (isFirst && rounded <= 26 && stretch.covered && stretch.startNode.name) {
     return `Exit ${stretch.startNode.name} via covered walkway`;
   }
   if (!prevStretch) {
@@ -174,8 +174,13 @@ export function buildDirections(route, startItem, endItem, nodeById) {
 
   const startPlace = nodeById.get(startItem.node);
   const endPlace = nodeById.get(endItem.node);
-  const startLabel = startItem.detail ? `${startItem.label} (${startPlace.name})` : startItem.label;
-  const endLabel = endItem.detail ? `${endItem.label} (${endPlace.name})` : endItem.label;
+  // "My location" can sit on a path point, which has no name of its own.
+  const labelFor = (item, place) => {
+    if (!item.detail) return item.label;
+    return `${item.label} (${item.isMe ? item.detail : place.name})`;
+  };
+  const startLabel = labelFor(startItem, startPlace);
+  const endLabel = labelFor(endItem, endPlace);
 
   steps.push({
     kind: "start",

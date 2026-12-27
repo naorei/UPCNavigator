@@ -454,6 +454,7 @@ body.navigating #drawer-toggle { display: none !important; }
 .map-ctrl-btn:hover { background: var(--surface-muted); }
 .map-pill-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 0.76rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-md); transition: all 150ms ease; }
 .map-pill-btn:hover { background: var(--up-green-soft); color: var(--up-green); }
+.map-pill-btn:disabled { opacity: 0.6; cursor: default; }
 .map-pill-btn.is-active { background: var(--up-green); border-color: var(--up-green); color: #fff; }
 
 .area-button {
@@ -476,7 +477,7 @@ body.navigating #drawer-toggle { display: none !important; }
 .route-pin-end { background: var(--up-maroon); }
 
 .route-midpoint-pill { translate: -50% -50%; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: rgb(255 255 255 / 96%); color: var(--text-main); font: 700 11.5px "Inter", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 3px 12px rgb(16 32 27 / 22%); pointer-events: none; }
-.toast { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2000; padding: 9px 16px; border-radius: 999px; background: #13201b; color: #fff; font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow-lg); white-space: nowrap; animation: slideUp 180ms ease-out; }
+.toast { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2000; padding: 9px 16px; border-radius: 999px; background: #13201b; color: #fff; font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow-lg); width: max-content; max-width: calc(100% - 24px); text-align: center; animation: slideUp 180ms ease-out; }
 
 /* Building Rooms Panel */
 #panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1600; max-height: 62dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: 16px 16px 0 0; border: 1px solid var(--border); box-shadow: 0 -8px 30px rgb(16 32 27 / 24%); }
@@ -520,6 +521,13 @@ body.navigating #drawer-toggle { display: none !important; }
   .results { max-height: 280px; }
   .route-actions { flex-wrap: nowrap; }
   .map-controls { top: 14px; right: 14px; }
+}
+
+/* Phones: the map buttons show only their icons, so they don't cover the map. */
+@media (max-width: 759px) {
+  .map-pill-btn { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 10px; }
+  .map-pill-btn span { display: none; }
+  .map-ctrl-btn { width: 40px; height: 40px; }
 }
 
 @media (max-width: 400px) {

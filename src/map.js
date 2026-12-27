@@ -15,6 +15,7 @@ let markersLayer;
 let highlightLayer;
 let areaLayer;
 let walkwayLayer;
+let meLayer; // the blue dot for the user's location
 let campusBounds;
 
 export function initMap(elementId) {
@@ -36,7 +37,7 @@ export function addAreaButtons(areas, onTap) {
   }
   areaLayer = L.featureGroup(markers).addTo(map);
   campusBounds = areaLayer.getBounds();
-  map.fitBounds(campusBounds, { padding: [44, 34] });
+  map.fitBounds(campusBounds, { padding: [66, 34] });
 }
 
 export function setLabelsVisible(visible) {
@@ -73,11 +74,22 @@ export function setCoveredOverlay(visible) {
 export function fitCampus() {
   if (!map || !campusBounds) return;
   map.invalidateSize({ pan: false });
-  map.fitBounds(campusBounds, { padding: [44, 34] });
+  map.fitBounds(campusBounds, { padding: [66, 34] });
 }
 
 export function refreshMapSize() {
   if (map) map.invalidateSize({ pan: false });
+}
+
+// Shows a blue dot, with a circle for how far off the position could be.
+export function showMe(position) {
+  if (meLayer) meLayer.remove();
+  const latLng = [position.lat, position.lng];
+  meLayer = L.layerGroup([
+    L.circle(latLng, { radius: position.accuracy, stroke: false, fillColor: "#1f6fd6", fillOpacity: 0.15, interactive: false }),
+    L.circleMarker(latLng, { radius: 8, color: "#fff", weight: 3, fillColor: "#1f6fd6", fillOpacity: 1, interactive: false })
+  ]).addTo(map);
+  if (!map.getBounds().contains(latLng)) map.panTo(latLng);
 }
 
 export function clearRoute() {
@@ -178,7 +190,7 @@ export function drawRoute(points, showCover, meta = {}) {
 
   markersLayer = L.featureGroup(markerItems).addTo(map);
   map.invalidateSize({ pan: false });
-  map.fitBounds(routeLayer.getBounds(), { padding: [56, 56], maxZoom: 19 });
+  map.fitBounds(routeLayer.getBounds(), { padding: [72, 56], maxZoom: 19 }); // 72 clears the buttons at the sides
 }
 
 export function focusSegment(points) {

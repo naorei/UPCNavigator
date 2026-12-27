@@ -270,14 +270,21 @@
           <polygon points="12 2 15.5 11 12 22 8.5 11 12 2"/>
         </svg>
       </button>
-      <button type="button" id="toggle-labels-btn" class="map-pill-btn is-active" aria-pressed="true" title="Toggle building pins">
+      <button type="button" id="locate-btn" class="map-pill-btn" title="Start from where you are" aria-label="My location">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+        </svg>
+        <span>My location</span>
+      </button>
+      <button type="button" id="toggle-labels-btn" aria-label="Pins" class="map-pill-btn is-active" aria-pressed="true" title="Toggle building pins">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
         <span>Pins</span>
       </button>
-      <button type="button" id="toggle-walkways-btn" class="map-pill-btn" aria-pressed="false" title="Highlight all covered walkways on campus">
+      <button type="button" id="toggle-walkways-btn" aria-label="Walkways" class="map-pill-btn" aria-pressed="false" title="Highlight all covered walkways on campus">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/>
           <path d="M12 12v6.5a2 2 0 0 1-4 0"/>
