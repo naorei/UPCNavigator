@@ -1,6 +1,6 @@
 # UP Cebu Campus Navigation
 
-Finds the shortest walking route between two places at UP Cebu. The campus is a weighted, undirected graph, and the route comes from our own implementation of Dijkstra's algorithm. The "Avoid the rain" option prefers covered paths.
+Finds the shortest walking route between two places at UP Cebu. The campus is a weighted, undirected graph, and the route comes from our own implementation of Dijkstra's algorithm. The "Avoid the rain" option prefers covered paths. Each route comes with step-by-step directions, a shelter breakdown and a shareable link. ETAs assume a walking speed of 80 m per minute.
 
 ## Run it
 
@@ -30,6 +30,7 @@ With Node.js 18 or newer, run `npm test` in the project folder. There is nothing
 | `src/areas.js` | Groups an area's rooms by floor for the panel |
 | `src/panel.js` | The panel that opens when you tap a building |
 | `src/map.js` | Draws the map, its buttons and the route |
+| `src/directions.js` | Route statistics and step-by-step directions |
 | `src/app.js` | Connects the page to the graph code |
 | `tests/` | Tests, including the practice graph |
 
@@ -37,3 +38,4 @@ With Node.js 18 or newer, run `npm test` in the project folder. There is nothing
 
 - Map data © OpenStreetMap contributors
 - Room lists from UPsee
+- Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
