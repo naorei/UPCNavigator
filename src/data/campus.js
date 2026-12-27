@@ -6,6 +6,7 @@
 //          the coordinates, so add a junction wherever a path bends.
 // places - rooms and offices. Each one points to the node of its building.
 //          floor is null where we don't know it yet.
+// areas  - the buttons on the map. One area can cover several buildings.
 //
 // Coordinates and paths were traced from OpenStreetMap (© OpenStreetMap
 // contributors). Building nodes sit at our best guess of the entrance.
@@ -506,5 +507,21 @@ export const campus = {
     { name: "Principal's Office", node: "high-school", floor: null },
     { name: "Junior High School Building", node: "high-school", floor: null },
     { name: "Senior High School Building", node: "high-school", floor: null }
+  ],
+
+  areas: [
+    { label: "Admin", name: "Administration Building", lat: 10.322418, lng: 123.898289, nodes: ["admin"] },
+    { label: "Science", name: "Science Building", lat: 10.322166, lng: 123.897871, nodes: ["science"] },
+    { label: "TIC", name: "Technology Innovation Center", lat: 10.321744, lng: 123.897979, nodes: ["tic"] },
+    { label: "Library", name: "Library Building", lat: 10.321402, lng: 123.897952, nodes: ["library"] },
+    { label: "Dorms", name: "Residence Halls", lat: 10.321953, lng: 123.897534, nodes: ["residence"] },
+    { label: "SOM", name: "School of Management", lat: 10.322789, lng: 123.897783, nodes: ["mgmt-admin", "mgmt-1", "mgmt-2"] },
+    { label: "UG", name: "Undergraduate Building", lat: 10.323503, lng: 123.897709, nodes: ["undergrad"] },
+    { label: "Arts", name: "Arts and Design Workshops", lat: 10.323635, lng: 123.898222, nodes: ["workshop-1", "workshop-2"] },
+    { label: "ASX", name: "Social Sciences Building (ASX)", lat: 10.323891, lng: 123.897878, nodes: ["asx"] },
+    { label: "AS", name: "Arts and Sciences Building", lat: 10.323260, lng: 123.899456, nodes: ["as-east", "as-west", "as-hall"] },
+    { label: "Union", name: "Union Building", lat: 10.323493, lng: 123.899813, nodes: ["union"] },
+    { label: "CCC", name: "Cebu Cultural Center", lat: 10.322524, lng: 123.899210, nodes: ["ccc"] },
+    { label: "High School", name: "High School Area", lat: 10.321827, lng: 123.899547, nodes: ["high-school"] }
   ]
 };

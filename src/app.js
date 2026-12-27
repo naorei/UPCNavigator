@@ -1,9 +1,11 @@
-// Connects the page to the graph and search code.
+// Connects the page to the graph, search and map code.
 import { campus } from "./data/campus.js";
 import { buildGraph } from "./graph.js";
 import { shortestPath } from "./dijkstra.js";
 import { buildSearchList, findPlaces } from "./search.js";
-import { initMap, drawRoute, clearRoute } from "./map.js";
+import { groupItems } from "./areas.js";
+import { openPanel, closePanel } from "./panel.js";
+import { initMap, addAreaButtons, drawRoute, clearRoute } from "./map.js";
 
 const WALKING_METERS_PER_MINUTE = 80;
 
@@ -16,12 +18,19 @@ function closeLists() {
   for (const list of document.querySelectorAll(".results")) list.replaceChildren();
 }
 
-// Turns a text box into a search box. box.chosen is the item the user picked,
-// or null if they haven't picked one yet.
+// Turns a text box into a search box.
+// box.chosen is the item the user picked, or null if they haven't picked one.
+// box.choose(item) fills the box. Both the typed list and the map use it.
 function setUpSearchBox(id) {
   const input = document.getElementById(id);
   const results = document.getElementById(`${id}-results`);
-  const box = { chosen: null };
+  const box = { chosen: null, choose: choose };
+
+  function choose(item) {
+    box.chosen = item;
+    input.value = item.detail ? `${item.label}, ${item.detail}` : item.label;
+    results.replaceChildren();
+  }
 
   function makeRow(item) {
     const detail = document.createElement("small");
@@ -29,11 +38,7 @@ function setUpSearchBox(id) {
     const button = document.createElement("button");
     button.type = "button";
     button.append(item.label, detail);
-    button.addEventListener("click", () => {
-      box.chosen = item;
-      input.value = item.detail ? `${item.label}, ${item.detail}` : item.label;
-      results.replaceChildren();
-    });
+    button.addEventListener("click", () => choose(item));
     const row = document.createElement("li");
     row.append(button);
     return row;
@@ -76,9 +81,14 @@ function showRoute(start, end) {
   result.textContent = `${Math.round(route.meters)} m, about ${minutes} min.${floorNote}`;
 }
 
-const startBox = setUpSearchBox("start");
-const endBox = setUpSearchBox("end");
+const boxes = { start: setUpSearchBox("start"), end: setUpSearchBox("end") };
+
 initMap("map");
+addAreaButtons(campus.areas, (area) => {
+  // Fill "From" first, then "To". The user can switch it in the panel.
+  const target = boxes.start.chosen ? "end" : "start";
+  openPanel(area.name, groupItems(searchList, area), target, (item, box) => boxes[box].choose(item));
+});
 
 // Tapping anywhere outside a search box closes its list.
 document.addEventListener("click", (event) => {
@@ -88,9 +98,10 @@ document.addEventListener("click", (event) => {
 document.getElementById("route-form").addEventListener("submit", (event) => {
   event.preventDefault();
   closeLists();
-  if (startBox.chosen && endBox.chosen) {
-    showRoute(startBox.chosen, endBox.chosen);
+  closePanel();
+  if (boxes.start.chosen && boxes.end.chosen) {
+    showRoute(boxes.start.chosen, boxes.end.chosen);
   } else {
-    result.textContent = "Type in each box, then pick a place from its list.";
+    result.textContent = "Pick a place for each box, from its list or from the map.";
   }
 });

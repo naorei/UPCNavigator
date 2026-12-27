@@ -1,4 +1,6 @@
-//Haversine
+// Turns the map data into an adjacency list.
+
+// Distance in meters between two points on Earth (haversine formula).
 export function distance(a, b) {
   const R = 6371000;
   const rad = (deg) => (deg * Math.PI) / 180;
@@ -10,16 +12,23 @@ export function distance(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-// Make adjacency list
+// buildGraph({ nodes, edges }) returns a Map from each node id to its neighbors:
+//   "j1" -> [{ to: "science", meters: 72.4 }, { to: "ccc", meters: 101.9 }]
+//
+// - Every node gets an entry, even if it has no edges.
+// - Paths are two-way, so add each edge to both nodes.
+// - If an edge already has `meters`, use it. Otherwise use distance().
 export function buildGraph({ nodes, edges }) {
   const nodeById = new Map();
   const graph = new Map();
 
+  // Every node starts with an empty list of neighbors.
   for (const node of nodes) {
     nodeById.set(node.id, node);
     graph.set(node.id, []);
   }
 
+  // Paths are two-way, so each edge goes into both nodes' lists.
   for (const edge of edges) {
     const from = nodeById.get(edge.from);
     const to = nodeById.get(edge.to);
@@ -32,7 +41,8 @@ export function buildGraph({ nodes, edges }) {
   return graph;
 }
 
-// Checker
+// unreachableFrom(graph, start) returns the ids that BFS can't reach from start.
+// An empty array means the whole campus is connected.
 export function unreachableFrom(graph, start) {
   const visited = new Set([start]);
   const queue = [start];

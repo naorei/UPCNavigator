@@ -23,11 +23,13 @@ With Node.js 18 or newer, run `npm test` in the project folder. There is nothing
 | File | What it does |
 | --- | --- |
 | `index.html`, `css/style.css` | The page |
-| `src/data/campus.js` | The map data: nodes, edges and places |
+| `src/data/campus.js` | The map data: nodes, edges, places and areas |
 | `src/graph.js` | Builds the adjacency list and checks that the campus is connected |
 | `src/dijkstra.js` | Finds the shortest route |
 | `src/search.js` | Finds buildings and rooms from what someone types |
-| `src/map.js` | Draws the map and the route |
+| `src/areas.js` | Groups an area's rooms by floor for the panel |
+| `src/panel.js` | The panel that opens when you tap a building |
+| `src/map.js` | Draws the map, its buttons and the route |
 | `src/app.js` | Connects the page to the graph code |
 | `tests/` | Tests, including the practice graph |
 
